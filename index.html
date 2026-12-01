@@ -1,13 +1,310 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    
+<!doctype html>
+<html lang="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c100d" />
+    <meta
+      name="description"
+      content="Finn læreplasser og utforsk arbeidsplasser i hele Norge."
+    />
+    <title>Yrko — finn plassen din</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Yrko hjem"
+        ><span class="brand-mark">Y</span
+        ><span>yrko<span class="brand-dot">.</span></span></a
+      >
+      <nav class="desktop-nav" aria-label="Hovedmeny">
+        <a href="#finn">Finn læreplass</a
+        ><a href="#slik-fungerer">Slik fungerer det</a
+        ><a href="#arbeidsgiver">For bedrifter</a>
+      </nav>
+      <div class="top-actions">
+        <button class="saved-link" id="openChat" type="button">✉ <span>Meldinger</span></button>
+        <button class="saved-link" id="savedShortcut" type="button">
+          ♡ <span>Favoritter</span><b id="savedCount">0</b></button
+        ><button
+          class="button button-dark button-small"
+          id="openAuth"
+          type="button"
+        >
+          Logg inn <span aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </header>
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span> DIN NESTE STARTER HER
+          </div>
+          <h1>Finn en jobb<br />du <span>gleder deg</span><br />til å lære.</h1>
+          <p class="hero-lead">
+            Utforsk læreplasser og arbeidsplasser som satser på nye fagfolk — i
+            hele Norge.
+          </p>
+          <a href="#finn" class="button button-dark hero-cta"
+            >Se læreplasser <span>↓</span></a
+          >
+        </div>
+      </section>
+
+      <section class="search-section" id="finn">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">MULIGHETENE DINE</div>
+            <h2>Finn din <span>læreplass.</span></h2>
+          </div>
+          <p>Et sted å vokse begynner med<br />et enkelt søk.</p>
+        </div>
+        <form id="filterForm" class="filters" role="search">
+          <label class="search-field"
+            ><span class="field-icon">⌕</span
+            ><span class="sr-only">Søk etter bedrift</span
+            ><input
+              id="searchInput"
+              type="search"
+              placeholder="Søk bedrift, sted eller fag …"
+          /></label>
+          <label class="select-field"
+            ><span class="field-label">FAGOMRÅDE</span
+            ><select id="subjectFilter">
+              <option value="">Alle fagområder</option></select
+            ><span class="select-arrow">⌄</span></label
+          >
+          <label class="select-field county-field"
+            ><span class="field-label">FYLKE</span
+            ><select id="countyFilter">
+              <option value="">Hele Norge</option></select
+            ><span class="select-arrow">⌄</span></label
+          >
+          <label class="select-field vacancy-field"
+            ><span class="field-label">LEDE PLASSER</span
+            ><select id="vacancyFilter">
+              <option value="">Alle godkjente</option>
+              <option value="true">Har ledige læreplasser</option></select
+            ><span class="select-arrow">⌄</span></label
+          >
+          <button class="button button-lime search-button" type="submit">
+            Finn lærebedrifter <span>↗</span>
+          </button>
+        </form>
+        <div class="listing-meta">
+          <div class="results-count">
+            <strong id="resultCount">Henter muligheter</strong
+            ><span id="resultContext">fra hele Norge</span>
+          </div>
+          <div class="legend">
+            <span><i class="legend-live"></i> Egen profil</span
+            ><span><i class="legend-api"></i> Godkjent lærebedrift</span>
+          </div>
+        </div>
+        <div class="results-viewport" id="resultsViewport" tabindex="0" aria-label="Liste over lærebedrifter, rull for å se flere">
+          <div class="cards-grid" id="results" aria-live="polite">
+            <div class="loading-state">
+              <span class="loader"></span> Henter lærebedrifter fra Utdanning.no …
+            </div>
+          </div>
+          <div class="load-more-wrap hidden" id="loadMoreWrap">
+            <button class="button button-dark" id="loadMore" type="button">Last inn flere lærebedrifter <span>↓</span></button>
+            <span id="pageInfo"></span>
+          </div>
+        </div>
+        <div class="api-note">
+          <span>ⓘ</span>
+          <p>
+            «Godkjent lærebedrift» betyr at arbeidsplassen er godkjent for opplæring. Det bekrefter ikke at den har en ledig læreplass akkurat nå. «Egen profil» betyr at arbeidsplassen har opprettet profil på denne siden.
+          </p>
+        </div>
+      </section>
+
+      <section class="steps-section" id="slik-fungerer">
+        <div class="steps-intro">
+          <div class="eyebrow">GODT Å VITE</div>
+          <h2>Fra nysgjerrig<br />til <span>fagarbeider.</span></h2>
+          <p>
+            Du trenger ikke ha hele planen klar. Bare start med å finne et sted
+            som passer deg.
+          </p>
+          <a href="#finn" class="text-link"
+            >Utforsk mulighetene <span>↗</span></a
+          >
+        </div>
+        <div class="steps-list">
+          <article>
+            <span class="step-no">01</span>
+            <div>
+              <h3>Finn et fag som passer</h3>
+              <p>
+                Filtrer på utdanningsprogram og fylke, eller søk etter en
+                bedrift du kjenner.
+              </p>
+            </div>
+            <span class="step-symbol">⌕</span>
+          </article>
+          <article>
+            <span class="step-no">02</span>
+            <div>
+              <h3>Bli kjent med arbeidsplassen</h3>
+              <p>
+                Se hva bedriften jobber med, og hva den kan tilby deg som
+                Yrko.
+              </p>
+            </div>
+            <span class="step-symbol">↗</span>
+          </article>
+          <article>
+            <span class="step-no">03</span>
+            <div>
+              <h3>Ta kontakt og søk</h3>
+              <p>Send en melding eller søknad med CV-en din som PDF.</p>
+            </div>
+            <span class="step-symbol">✳</span>
+          </article>
+        </div>
+      </section>
+      <section class="employer-band" id="arbeidsgiver">
+        <div class="employer-mark">✳</div>
+        <div>
+          <div class="eyebrow">TIL DEG SOM TAR INN LÆRLINGER</div>
+          <h2>Vis fram arbeidsplassen<br />dere er stolte av.</h2>
+        </div>
+        <div class="employer-action">
+          <p>
+            Lag en profil, møt framtidige fagfolk og fortell hva de kan lære hos
+            dere.
+          </p>
+          <button id="employerSignup" type="button" class="button button-light">
+            Opprett bedriftsprofil <span>↗</span>
+          </button>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <a class="brand" href="#top"
+        ><span class="brand-mark">Y</span
+        ><span>yrko<span class="brand-dot">.</span></span></a
+      ><span>En god start på arbeidslivet.</span>
+      <div>
+        <a href="README.md">Om prosjektet</a><a href="#top">Til toppen ↑</a>
+      </div>
+      <small>© 2026 Yrko</small>
+    </footer>
+
+    <dialog id="authDialog" class="dialog">
+      <form method="dialog" class="dialog-close-form">
+        <button class="close-button" aria-label="Lukk">×</button>
+      </form>
+      <div class="dialog-kicker">VELKOMMEN TIL YRKO</div>
+      <h2 id="authTitle">Logg inn</h2>
+      <p id="authIntro">
+        Lagre favoritter og hold kontakten med arbeidsplasser.
+      </p>
+      <div class="auth-tabs">
+        <button class="active" data-role="apprentice" type="button">
+          Jeg er lærling</button
+        ><button data-role="workplace" type="button">Vi er bedrift</button>
+      </div>
+      <form id="authForm" class="dialog-form">
+        <label
+          >E-post<input
+            type="email"
+            id="authEmail"
+            placeholder="navn@eksempel.no"
+            required /></label
+        ><label
+          >Passord<input
+            type="password"
+            id="authPassword"
+            placeholder="Minst 8 tegn"
+            minlength="8"
+            required /></label
+        ><label id="companyNameWrap" class="hidden"
+          >Bedriftsnavn<input
+            id="companyName"
+            type="text"
+            placeholder="Bedriftens navn" /></label
+        ><label id="profileSubjectWrap" class="hidden"
+          >Fagområde<select id="profileSubject"><option value="">Velg fagområde</option></select></label
+        ><label id="profileCountyWrap" class="hidden"
+          >Fylke<select id="profileCounty"><option value="">Velg fylke</option></select></label
+        ><label id="vacancyProfileWrap" class="checkbox-row hidden"
+          ><input type="checkbox" id="profileHasVacancies" /> Vi har meldt inn ledige læreplasser</label
+        ><button class="button button-dark full-button" type="submit">
+          Logg inn / opprett konto <span>↗</span></button
+        ><small class="form-note"
+          >Prototype: kontoen lagres kun i denne nettleseren. Ikke bruk et
+          passord du bruker andre steder.</small
+        >
+      </form>
+    </dialog>
+    <dialog id="detailDialog" class="dialog detail-dialog">
+      <form method="dialog" class="dialog-close-form">
+        <button class="close-button" aria-label="Lukk">×</button>
+      </form>
+      <div id="detailContent"></div>
+    </dialog>
+    <dialog id="chatDialog" class="dialog chat-dialog">
+      <form method="dialog" class="dialog-close-form">
+        <button class="close-button" aria-label="Lukk">×</button>
+      </form>
+      <div class="chat-heading">
+        <div class="dialog-kicker">DIREKTE KONTAKT</div>
+        <h2>Meldinger</h2>
+        <p class="chat-notice">Demoversjon: samtaler lagres i denne nettleseren. Begge kontoene må bruke samme nettleser for å teste meldingsutvekslingen.</p>
+      </div>
+      <div class="chat-shell">
+        <aside class="conversation-panel">
+          <div class="conversation-panel-title">Samtalene dine</div>
+          <div id="conversationList" class="conversation-list"></div>
+        </aside>
+        <section class="chat-room">
+          <div id="chatRoomHeader" class="chat-room-header">Velg en samtale</div>
+          <div id="chatMessages" class="chat-messages">
+            <div class="chat-empty">Samtaler med bedrifter med egen profil vises her.</div>
+          </div>
+          <form id="chatCompose" class="chat-compose">
+            <textarea id="chatText" rows="2" maxlength="2000" placeholder="Skriv en melding …" aria-label="Skriv en melding" required></textarea>
+            <button class="button button-dark" type="submit">Send <span>↗</span></button>
+          </form>
+        </section>
+      </div>
+    </dialog>
+    <dialog id="applyDialog" class="dialog">
+      <form method="dialog" class="dialog-close-form">
+        <button class="close-button" aria-label="Lukk">×</button>
+      </form>
+      <div class="dialog-kicker">SØK LÆREPLASS</div>
+      <h2 id="applyTitle">Send en søknad</h2>
+      <p>Legg ved CV-en din som PDF. Søknaden lagres i denne prototypen.</p>
+      <form id="applyForm" class="dialog-form">
+        <label
+          >En kort melding<textarea
+            id="applyMessage"
+            rows="4"
+            placeholder="Fortell litt om hvorfor du ønsker læreplass her …"
+          ></textarea></label
+        ><label
+          >CV som PDF<input
+            type="file"
+            id="cvFile"
+            accept="application/pdf,.pdf"
+            required /></label
+        ><button class="button button-dark full-button" type="submit">
+          Send søknad <span>↗</span>
+        </button>
+      </form>
+    </dialog>
+    <div id="toast" class="toast" role="status"></div>
     <script src="script.js"></script>
-</body>
+  </body>
 </html>
