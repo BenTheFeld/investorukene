@@ -1,44 +1,48 @@
 # Yrko
 
-Yrko is a Norwegian-language website concept for apprentices and employers. It helps young people discover apprenticeship businesses, filter by county and vocational programme, save favorites, and learn how to contact a workplace. Employers can start a profile to present their workplace.
+Yrko er en norskspråklig nettside for lærlinger og bedrifter. Her kan unge utforske lærebedrifter, filtrere på fylke og utdanningsprogram, lagre favoritter og ta kontakt med arbeidsplasser. Bedrifter kan opprette en profil og presentere arbeidsplassen sin.
 
-## Run it
+## Slik åpner du nettsiden
 
-Open `index.html` in a modern browser. The page uses plain HTML, CSS, and JavaScript; no build step is required. Internet access is needed to request public business data from Utdanning.no and to load the optional Google Fonts. If the API is unavailable, the page shows a useful error state instead of presenting invented workplaces as genuine listings.
+Åpne `index.html` i en moderne nettleser. Nettsiden bruker HTML, CSS og JavaScript og trenger ingen byggesteg. Du må ha internettforbindelse for å hente offentlige bedriftsdata fra Utdanning.no og eventuelt laste inn Google Fonts. Hvis API-et ikke er tilgjengelig, viser nettsiden en feilmelding i stedet for å finne på bedriftsoppføringer.
 
-## Public business data
+## Bedriftsdata fra Utdanning.no
 
-The site requests Utdanning.no's Finn lærebedrift endpoint using the approved-business category:
+Nettsiden henter godkjente lærebedrifter fra Finn lærebedrift-endepunktet til Utdanning.no:
 
 ```text
 GET https://api.utdanning.no/finnlarebedrift/bedrift?sporring_type=bedrifter_godkjente&page=1&itemsPerPage=500
 ```
 
-The `bedrifter_godkjente` category returned 24,220 approved businesses on 1 December 2026 (49 pages at 500 records per page). The site loads one page at a time, and sends county, text, and trade-code filters to the API. The **Har ledige læreplasser** filter adds `ledig_stilling=true`; a live request returned 43 approved businesses with reported openings. Workplace profiles can also declare that they have open places, and that self-reported status participates in the same filter. Approval and a reported vacancy are separate: an approved business may have no current vacancy. Imported records are labeled **Godkjent lærebedrift**; workplaces that create a profile here are labeled **Egen profil**. Vacancy listings can expire, so follow the application link and confirm details before applying. API fields and availability may change because Utdanning.no describes this as an internal, unversioned API. See the [API documentation](https://api.utdanning.no/) and [Utdanning.no's Find an apprenticeship business service](https://utdanning.no/finnlarebedrift).
+Kategorien `bedrifter_godkjente` hadde 24 220 godkjente bedrifter 1. desember 2026. De er fordelt på 49 sider med opptil 500 oppføringer per side. Yrko henter én side om gangen og sender søk på bedrift, fylke og fagkoder til API-et.
 
-The county picker covers the current 15 counties: Oslo, Rogaland, Møre og Romsdal, Nordland, Østfold, Akershus, Buskerud, Innlandet, Vestfold, Telemark, Agder, Vestland, Trøndelag, Troms, and Finnmark. The vocational programme picker includes all 15 programmes supplied in the project brief. At startup the site reads Utdanning.no's `fagvelger` tree and maps each programme to its active apprenticeship trade codes. A selected programme is matched to listing `programomradekode6` values (with trade-title matching when a posting has no code). In the current taxonomy, 10 of the 15 supplied programmes have active apprenticeship trade codes; the others correctly show an explanatory no-match message. The subject and county filters combine with the text search.
+Filteret **Har ledige læreplasser** legger til `ledig_stilling=true`. Et direkte API-kall ga 43 godkjente bedrifter som hadde meldt inn ledige plasser. Bedrifter med egen profil kan også krysse av for at de har ledige plasser. Godkjenning og ledig plass er to forskjellige ting: En godkjent lærebedrift har ikke nødvendigvis en ledig plass akkurat nå.
 
-## Prototype limits
+Oppføringer fra Utdanning.no merkes **Godkjent lærebedrift**. Bedrifter som lager en profil på Yrko, merkes **Egen profil**. Utlysninger kan utløpe eller endres, så sjekk søknadslenken og detaljene før du søker. API-et har ikke versjonerte utgaver og kan endres. Se [API-dokumentasjonen](https://api.utdanning.no/) og [Finn lærebedrift hos Utdanning.no](https://utdanning.no/finnlarebedrift).
 
-This is a front-end demonstration, not a production recruitment service. Account records, the current demo session, favorites, employer profiles, chat conversations, messages, and application metadata are stored in the current browser's `localStorage`. Chat can be tried by creating both an apprentice account and an employer account/profile in the same browser, then switching accounts; it is not shared with another device and has no notifications or remote delivery. The account form does not verify email addresses. Passwords are stored as plain text in local browser storage, so use only throwaway test credentials. The PDF picker checks that a file is a PDF and smaller than 8 MB, but the selected file is **not uploaded**; submitting stores only its name and metadata locally. These controls are visibly described as prototype behavior in the interface.
+Fylkesfilteret dekker Norges 15 fylker: Oslo, Rogaland, Møre og Romsdal, Nordland, Østfold, Akershus, Buskerud, Innlandet, Vestfold, Telemark, Agder, Vestland, Trøndelag, Troms og Finnmark. Fagfilteret inneholder de 15 utdanningsprogrammene fra prosjektbeskrivelsen. Når siden starter, henter den fagvelgeren fra Utdanning.no og kobler programmene til aktive lærefagkoder. Valgt program sammenlignes med oppføringens `programomradekode6`. Hvis en utlysning mangler fagkode, brukes fagets tittel i sammenligningen. I dagens fagvelger har 10 av de 15 programmene aktive lærefagkoder. For de øvrige vises en forklaring om at det ikke finnes noen koblede koder. Fag-, fylkes- og fritekstfiltrene virker samtidig.
 
-Do not use real personal information, passwords, CVs, or contact details with this demo.
+## Begrensninger i prototypen
 
-## Production database and services
+Yrko er en frontend-demo, ikke en ferdig rekrutteringstjeneste. Kontoer, aktiv økt, favoritter, bedriftsprofiler, samtaler, meldinger og søknadsdetaljer lagres i nettleserens `localStorage`. De deles ikke mellom enheter. Chatten kan prøves ved å opprette både en lærlingkonto og en bedriftskonto/profil i samme nettleser og bytte mellom kontoene. Meldinger sendes ikke til andre enheter, og det finnes ingen varslinger. E-postadresser bekreftes ikke.
 
-To make the requested accounts, chat, applications, and employer profiles work for real users, add a trusted server and database. Do not connect a browser directly to a database with privileged credentials. A production implementation should include:
+Passord lagres ukryptert i nettleseren. Bruk derfor bare testpassord, ikke passord du bruker andre steder. CV-velgeren sjekker at filen er en PDF under 8 MB, men laster den ikke opp. Når søknaden sendes inn, lagres bare filnavn og metadata lokalt. Ikke bruk ekte personopplysninger, passord, CV-er eller kontaktinformasjon i demoen.
 
-- Email verification and secure sign-in (managed authentication or server-side password hashing and sessions).
-- A relational database such as PostgreSQL, with tables for `users`, `workplace_profiles`, `favorites`, `conversations`, `messages`, and `applications`.
-- Private object storage for CV PDFs, with file type/size validation, malware scanning, access controls, and expiring download links.
-- Authorization so apprentices can manage their own profile, favorites, and applications; workplace accounts can edit only their own profile and view applications addressed to them.
-- Server-side API proxy/caching for Utdanning.no, pagination, logging, and a documented mapping from programme labels to official apprenticeship trade codes.
-- A process for employers to verify ownership before a community profile is marked as an active employer profile.
+## Database og tjenester for en produksjonsløsning
 
-One possible stack is Supabase (Postgres, Auth, and private Storage) with Row Level Security policies, or a small Node server with PostgreSQL and private file storage. The current static site can be hosted as-is for a visual demonstration; real multi-user capabilities require that backend work.
+For at kontoer, chat, søknader og bedriftsprofiler skal fungere for faktiske brukere, må Yrko få en sikker server og database. Nettleseren bør ikke kobles direkte til en database med privilegerte nøkler. En produksjonsløsning bør ha:
 
-## Files
+- E-postbekreftelse og sikker innlogging, for eksempel gjennom en innloggingstjeneste eller passordhashing og økter på serveren.
+- En relasjonsdatabase som PostgreSQL med tabeller for `users`, `workplace_profiles`, `favorites`, `conversations`, `messages` og `applications`.
+- Privat fillagring for CV-er, med sjekk av filtype og størrelse, virusskanning, tilgangskontroll og tidsbegrensede nedlastingslenker.
+- Tilgangsregler slik at lærlinger bare kan endre egne profiler, favoritter og søknader, og bedrifter bare kan endre egne profiler og se søknader som er sendt til dem.
+- En serverbasert proxy/cache for Utdanning.no, paginering, logging og en dokumentert kobling mellom programnavn og offisielle lærefagkoder.
+- En rutine for å bekrefte at en bedrift eier profilen sin før den merkes som en aktiv bedriftsprofil.
 
-- `index.html` — page structure, filters, listing cards, and dialogs.
-- `style.css` — responsive visual design.
-- `script.js` — Utdanning.no request, filtering, favorites, and local prototype interactions.
+Et mulig teknologioppsett er Supabase med PostgreSQL, Auth, privat Storage og Row Level Security. Et annet alternativ er en Node-server med PostgreSQL og privat fillagring. Den statiske nettsiden kan publiseres som en visuell demo, men funksjoner for flere brukere krever backend.
+
+## Filer
+
+- `index.html` — sidens innhold, filtre, bedriftskort og dialogvinduer.
+- `style.css` — responsivt design og mørkt tema.
+- `script.js` — API-kall til Utdanning.no, søk, filtrering, favoritter og prototypens lokale funksjoner.
